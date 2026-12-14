@@ -1,0 +1,7 @@
+[Unit]
+Description=LabFree ImageDeploy - confere a placa da rede de clonagem (IP e DHCP) e religa se preciso
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/LabFreeImageDeploy/LabFreeImageDeploy-placa

@@ -5,6 +5,29 @@ Formato: a versão mais nova no topo; cada item diz o que mudou para quem usa e,
 Numeração: `MAIOR.MENOR.CORREÇÃO` — CORREÇÃO para correções, MENOR para funções novas, MAIOR para mudanças que exigem
 ação de quem já tem o sistema instalado.
 
+## [0.16.1] - 2026-12-14
+
+Quem já tem o sistema: rode `sudo ./instalar.sh` do pacote novo (atualização rápida; não mexe nas imagens).
+
+### Correções
+- **Adaptador USB plugado depois de ligar o servidor ficava sem IP e sem DHCP**: com o adaptador ausente no boot, o
+  DHCP (Kea) era pulado; ao plugar o adaptador sem cabo, o NetworkManager 1.46 deixava a placa "não disponível" e sem
+  o IP 192.168.31.1, então o DHCP nunca era religado e o `verificar` mostrava os dois avisos ("placa … sem o IP" e
+  "serviço kea-dhcp4-server parado"). Agora um **vigia da placa de clonagem** confere a cada 30 s e logo que uma
+  placa de rede é plugada: placa presente sem o IP → ativa a conexão (recriando o dispositivo no NetworkManager se ele
+  estiver "não disponível"); IP presente e DHCP ligado mas parado → inicia o DHCP. Ao plugar o adaptador, tudo volta
+  em ~3 s. Não faz nada com o adaptador desconectado, com o DHCP desligado no painel, com uma troca de rede em
+  andamento, nem com a placa e o DHCP funcionando (seguro durante clonagens). O `verificar` confere se o vigia está
+  ligado.
+
+### Para quem mantém
+- `lib/LabFreeImageDeploy-placa` (bash, root) + `LabFreeImageDeploy-placa.service`/`.timer` (30 s) + regra udev
+  `91-LabFreeImageDeploy-placa.rules` (`SYSTEMD_WANTS` no `add` de placa de rede). Usa a mesma trava do ajudante
+  (`/run/LabFreeImageDeploy.lock`, sem esperar: ocupada → próxima rodada) e respeita `rede-pendente.json`. Registro:
+  `journalctl -t LabFreeImageDeploy-placa`.
+- Testado nesta máquina: conexão derrubada + Kea parado → religados pelo timer (25 s) e pelo evento do udev (3 s);
+  só o Kea parado → iniciado pelo timer.
+
 ## [0.16.0] - 2026-11-16
 
 Precisa reinstalar por cima (`sudo ./instalar.sh` do pacote novo): o sistema de clonagem é reconstruído (~10 min).

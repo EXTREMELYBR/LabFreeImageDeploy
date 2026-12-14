@@ -87,4 +87,4 @@ Caminhos herdados da base FOG que **não mudam** (as máquinas clientes dependem
 | "A instalação da base falhou" | Veja o fim de `/var/log/LabFreeImageDeploy/instalacao.log`. Rodar `sudo ./instalar.sh` de novo continua de onde parou (a base é instalada de novo até terminar; o marcador `/var/lib/LabFreeImageDeploy/base-em-andamento` indica uma instalação que parou no meio) |
 | Adaptador USB trocado por outro (nome `enx…` diferente) | Pelo painel: Configurações → Placa de rede. Ou no servidor: `sudo ./instalar.sh --placa NOME_NOVO` (o resto continua igual) |
 | "Há mais de uma placa que pode atender a rede de clonagem" (com `--sim`) | Informe qual com `--placa NOME` |
-| Máquinas não recebem IP | `sudo LabFreeImageDeploy verificar`; confira o cabo e se não há outro servidor DHCP na rede de clonagem |
+| Máquinas não recebem IP | `sudo LabFreeImageDeploy verificar`; confira o cabo e se não há outro servidor DHCP na rede de clonagem. O adaptador USB pode ser plugado com o servidor ligado: em até 30 s ele recebe o IP e o DHCP é religado sozinho (registro: `journalctl -t LabFreeImageDeploy-placa`) |

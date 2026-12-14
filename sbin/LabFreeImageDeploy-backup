@@ -54,6 +54,9 @@ ARQUIVOS=(
     /etc/systemd/logind.conf.d/90-LabFreeImageDeploy.conf
     /etc/systemd/sleep.conf.d/90-LabFreeImageDeploy.conf
     /etc/udev/rules.d/90-LabFreeImageDeploy-usb-nic.rules
+    /etc/udev/rules.d/91-LabFreeImageDeploy-placa.rules
+    /etc/systemd/system/LabFreeImageDeploy-placa.service
+    /etc/systemd/system/LabFreeImageDeploy-placa.timer
     /etc/chrony/conf.d/LabFreeImageDeploy.conf
     /etc/apt/apt.conf.d/99-LabFreeImageDeploy-sem-atualizacao-automatica
     /etc/apt/apt.conf.d/99-LabFreeImageDeploy-protecao

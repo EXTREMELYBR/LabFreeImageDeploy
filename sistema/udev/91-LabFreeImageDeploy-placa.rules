@@ -1,0 +1,3 @@
+# LabFree ImageDeploy: ao plugar uma placa de rede, confere na hora a placa da rede de clonagem (IP e DHCP).
+# O vigia só age na placa configurada em /etc/LabFreeImageDeploy/LabFreeImageDeploy.conf; o timer repete a cada 30 s.
+ACTION=="add", SUBSYSTEM=="net", TAG+="systemd", ENV{SYSTEMD_WANTS}+="LabFreeImageDeploy-placa.service"

@@ -1,6 +1,6 @@
 # LabFree ImageDeploy — guia para quem continuar (IA ou pessoa). LEIA INTEIRO ANTES DE MEXER.
 
-> Atualizado em 16/11/2026 (versão 0.14.4). Versão no arquivo `VERSION`; histórico em `CHANGELOG.md`.
+> Atualizado em 14/12/2026 (versão 0.16.1). Versão no arquivo `VERSION`; histórico em `CHANGELOG.md`.
 > Código no GitHub (github.com/EXTREMELYBR/LabFreeImageDeploy; remoto `origin`; veja `git remote -v`). `CLAUDE.md` é um link para este arquivo.
 >
 > **REGRA DO USUÁRIO (26/10): toda alteração precisa ser documentada e enviada ao GitHub como versão nova.**
@@ -109,10 +109,11 @@ LabFree é uma camada em volta. Pedidos do usuário (em ordem cronológica, todo
 | `web/` | painel (index.html, app.css, app.js, api.php, fontes/Inter) |
 | `lib/LabFreeImageDeploy-root` | ajudante root em Python (ações na seção 4) |
 | `lib/LabFreeImageDeploy-copias` | cópia/importação de imagens para HD externo ou pasta de rede, conferida bit a bit (seção 7g) |
+| `lib/LabFreeImageDeploy-placa` | vigia da placa de clonagem (timer de 30 s + udev ao plugar): põe o IP e religa o Kea (0.16.1) |
 | `lib/LabFreeImageDeploy-otimizar` | recomprime (zstd 19 + janela longa) e confere as imagens com o servidor parado (seção 7f) |
 | `lib/LabFreeImageDeploy-udp-sender` | "porteiro" do envio em grupo, no lugar do udp-sender da base (seção 7e) |
 | `sbin/` | `LabFreeImageDeploy` (comando único) + `LabFreeImageDeploy-{verificar,backup,restaurar-backup,reaplicar,senha}` |
-| `sistema/` | sudoers, dispatcher NM, timer de backup, regras apt, energia, `raiz-index.php` |
+| `sistema/` | sudoers, dispatcher NM, timers (backup, otimizar, expirar, vigia da placa), regra udev do vigia, regras apt, energia, `raiz-index.php` |
 | `marca/` | `LabFreeImageDeploy-fundo.png` (+ `fundo-boot.html` que o gera); `fos/` (arquivos que entram no FOS: `bin/fog.man.reg` cadastro guiado, `bin/labfree-tela` tela da clonagem, `etc/init.d/S99fog`, `usr/share/fog/lib/labfree-tela.sh`); `servidor/` (`LabFreeImageDeploy-cadastro.php`, `LabFreeImageDeploy-etapa.php`) |
 | `ferramentas/` | `empacotar.sh` (gera `dist/LabFreeImageDeploy-<versão>.tar.gz`), `publicar.sh` (envia versão ao GitHub e lança a release com o pacote), `LabFreeImageDeploy-recompilar-ipxe` |
 | `CHANGELOG.md` | o que mudou em cada versão (obrigatório antes de publicar) |
@@ -207,6 +208,8 @@ marca, serviços renomeados). Use depois de qualquer mexida da base FOG.
 43. **NetworkManager 1.46**: o `ignore-carrier` de `[device-…]` só vale para o dispositivo quando ele é criado; depois
     de `nmcli general reload conf` uma placa já presente e sem cabo continua "não disponível" (estado 20) e sem IP.
     `nmcli device set PLACA managed no` + `managed yes` aplica (o ajudante só faz isso com a placa no estado 20).
+    O mesmo vale para adaptador USB **plugado depois do boot sem cabo**: o vigia `LabFreeImageDeploy-placa` (0.16.1)
+    recria e ativa a conexão e inicia o Kea (pulado no boot pelo `ConditionPathExists`).
 44. A base FOG usa `https://$ipaddress/` no `checkWebTier` e no `updateDB`: sem o IP de clonagem ativo a instalação
     falha. O instalador põe o IP no `lo` durante a base (trap EXIT tira).
 45. A base cria o `config.class.php` e o banco cedo (antes de DHCP, boot, NFS, serviços): "existe config.class.php"
@@ -441,6 +444,10 @@ Quatro revisões (API, frontend, ajudante root, instalador/scripts) + medições
   `PC-<MAC>`. O servidor manda `hostearly=1` nesse caso (troca em `BOOTMENU_TROCAS`); o FOS dá o nome antes do
   `exit 0`. Conferido de ponta a ponta no servidor: pedido de *Restaurar rápido* de uma MAC desconhecida (usuário e
   imagem temporários, apagados depois) → linha do kernel com `capone=1` e `hostearly=1`.
+- 0.16.1 (14/12): esta máquina foi atualizada da 0.14.1 para a 0.16.0 pelo `instalar.sh` do repositório (imagens
+  intactas). O adaptador USB foi plugado depois do boot e sem cabo: placa sem IP e Kea parado (lição 43 + drop-in
+  `ConditionPathExists`). Vigia `LabFreeImageDeploy-placa` (timer 30 s + udev) corrige sozinho; testado aqui
+  (timer: 25 s; udev: 3 s; só Kea parado: iniciado).
 
 ## 8. Situação da máquina de produção (IMPORTANTE)
 - 26/10 21:43: o usuário rodou o instalador (versão anterior à varredura). Migração concluída: nomes antigos arquivados,

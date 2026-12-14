@@ -270,6 +270,7 @@ instalar_arquivos() {
     install -m 755 "$ORIGEM/lib/LabFreeImageDeploy-otimizar" /usr/local/lib/LabFreeImageDeploy/LabFreeImageDeploy-otimizar
     install -m 755 "$ORIGEM/lib/LabFreeImageDeploy-copias" /usr/local/lib/LabFreeImageDeploy/LabFreeImageDeploy-copias
     install -m 755 "$ORIGEM/lib/LabFreeImageDeploy-expirar" /usr/local/lib/LabFreeImageDeploy/LabFreeImageDeploy-expirar
+    install -m 755 "$ORIGEM/lib/LabFreeImageDeploy-placa" /usr/local/lib/LabFreeImageDeploy/LabFreeImageDeploy-placa
     rsync -a --delete "$ORIGEM/marca/" /usr/local/share/LabFreeImageDeploy/
     echo "$VERSAO" > /etc/LabFreeImageDeploy/versao
     for f in "$ORIGEM"/sbin/LabFreeImageDeploy*; do install -m 750 "$f" /usr/local/sbin/; done
@@ -494,6 +495,12 @@ aplicar_camada() {
     rodar systemctl enable --now LabFreeImageDeploy-otimizar.timer   # imagens menores e conferidas, com o servidor parado
     rodar systemctl enable --now LabFreeImageDeploy-expirar.timer    # tarefas esquecidas canceladas sozinhas (prazo no painel)
     rodar systemctl enable LabFreeImageDeploy-recuperar.service   # desfaz no boot uma troca de rede interrompida
+    # vigia da placa de clonagem: adaptador USB plugado depois do boot ou sem cabo ganha o IP, e o DHCP é religado
+    install -m 644 "$ORIGEM/sistema/systemd/LabFreeImageDeploy-placa.service" "$ORIGEM/sistema/systemd/LabFreeImageDeploy-placa.timer" /etc/systemd/system/
+    install -m 644 "$ORIGEM/sistema/udev/91-LabFreeImageDeploy-placa.rules" /etc/udev/rules.d/91-LabFreeImageDeploy-placa.rules
+    rodar systemctl daemon-reload
+    udevadm control --reload >/dev/null 2>&1 || true
+    rodar systemctl enable --now LabFreeImageDeploy-placa.timer
     ok "backup semanal, proteção contra o apt e atualizações automáticas desligadas"
     # PHP travado na versão em uso (o PPA ondrej trocaria de versão sozinho)
     local metas; metas=$(dpkg-query -W -f='${Package} ${Version}\n' php php-cli php-fpm libapache2-mod-php php-bcmath php-curl php-gd php-intl php-json php-ldap php-mbstring php-mysql 2>/dev/null | awk '$2 ~ /^2:/ {print $1}' || true)

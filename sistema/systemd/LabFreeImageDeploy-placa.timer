@@ -1,0 +1,11 @@
+[Unit]
+Description=LabFree ImageDeploy - confere a placa da rede de clonagem a cada 30 segundos
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30s
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

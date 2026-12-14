@@ -118,6 +118,13 @@ else
     falha "Otimização/conferência das imagens desligada (rode: sudo systemctl enable --now LabFreeImageDeploy-otimizar.timer)"
 fi
 
+# 6d1) vigia da placa de clonagem (adaptador plugado depois do boot ou sem cabo; DHCP parado)
+if systemctl is-enabled --quiet LabFreeImageDeploy-placa.timer 2>/dev/null; then
+    ok "Placa da rede de clonagem conferida a cada 30 s (IP e DHCP religados sozinhos)"
+else
+    falha "Vigia da placa de clonagem desligado (rode: sudo systemctl enable --now LabFreeImageDeploy-placa.timer)"
+fi
+
 # 6d2) tarefas esquecidas canceladas sozinhas; sobras de capturas interrompidas em /images/dev
 if systemctl is-enabled --quiet LabFreeImageDeploy-expirar.timer 2>/dev/null; then
     ok "Tarefas esquecidas são canceladas sozinhas (prazo em Configurações → Cadastro pelo boot)"

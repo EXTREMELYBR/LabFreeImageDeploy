@@ -26,7 +26,7 @@ O LabFree **não é um fork** do código do FOG: a base FOG 1.5.10 é instalada 
 | Porteiro do envio em grupo | `lib/LabFreeImageDeploy-udp-sender` | fica no lugar do udp-sender da base: início só pelo painel, andamento para o painel, registro de cada sessão |
 | Ajudante root | `lib/LabFreeImageDeploy-root` (Python, só biblioteca padrão) | ações privilegiadas: `dhcp-*`, `rede-*`, `reaplicar`, `marca-aplicar`, `servicos-aplicar`, `imagem-apagar` |
 | Comandos | `sbin/LabFreeImageDeploy*` | `LabFreeImageDeploy verificar|backup|restaurar|reaplicar|senha|recompilar-ipxe` |
-| Sistema | `sistema/` | sudoers, dispatcher do NetworkManager, timer de backup, regras do apt, energia |
+| Sistema | `sistema/` | sudoers, dispatcher do NetworkManager, timers (backup, otimizar, expirar, vigia da placa), regra udev, regras do apt, energia |
 | Marca | `marca/` | fundo do menu de boot, cadastro guiado (`fos/bin/fog.man.reg`), endpoint do cadastro (`servidor/`) |
 | Ferramentas | `ferramentas/` | `empacotar.sh` (gera o pacote), `LabFreeImageDeploy-recompilar-ipxe` |
 
@@ -139,6 +139,11 @@ O LabFree **não é um fork** do código do FOG: a base FOG 1.5.10 é instalada 
   sem isso, quando um cliente reinicia a placa o link cai, o NM tira o IP do servidor e o envio multicast morre.
 - Kea 2.4 não sobe se a interface não existir → drop-in com `ConditionPathExists`, `Restart=on-failure`, retry de
   socket no Kea, e o dispatcher `90-LabFreeImageDeploy-kea` reinicia o Kea quando a placa sobe.
+- Vigia da placa (`lib/LabFreeImageDeploy-placa`, root): `LabFreeImageDeploy-placa.timer` (30 s) e a regra udev
+  `91-LabFreeImageDeploy-placa.rules` (ao plugar qualquer placa de rede). Placa de clonagem presente sem o IP → recria
+  o dispositivo no NM se estiver "não disponível" (estado 20) e ativa a conexão `FOG_NM_UUID`; IP presente, Kea
+  habilitado e parado → inicia o Kea. Sai sem fazer nada se tudo está certo, sem a placa, com `rede-pendente.json` ou
+  com a trava do ajudante ocupada. Registro: `journalctl -t LabFreeImageDeploy-placa`.
 - Trocar IP/placa (`rede-aplicar`) atualiza NM, Kea, `default.ipxe`, Apache, `config.class.php`, `.fogsettings`,
   banco (FOG_TFTP_HOST, FOG_WEB_HOST, FOG_NFS_ETH_MONITOR, FOG_UDPCAST_INTERFACE, nfsGroupMembers) e reemite o
   certificado HTTPS com a CA do servidor (o iPXE confia na raiz; não precisa recompilar).
